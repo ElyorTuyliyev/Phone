@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Telefon ombori boshqaruv tizimi">
+  <title>Phone Store Warehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="mobile-header">
+    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menyuni ochish">☰</button>
+    <span class="logo-text" style="-webkit-text-fill-color:var(--accent)">PhoneStore</span>
+    <span style="width:44px"></span>
+  </header>
+
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+  <div class="app">
+    <aside class="sidebar" aria-label="Asosiy menyu">
+      <div class="logo">
+        <div class="logo-icon" aria-hidden="true">📱</div>
+        <div>
+          <div class="logo-text">PhoneStore</div>
+          <div class="logo-sub">Ombor tizimi</div>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <button type="button" class="menu-btn active" data-section="dashboard">
+          <span class="icon" aria-hidden="true">📊</span> Dashboard
+        </button>
+        <button type="button" class="menu-btn" data-section="products">
+          <span class="icon" aria-hidden="true">📦</span> Mahsulotlar
+        </button>
+        <button type="button" class="menu-btn" data-section="sold">
+          <span class="icon" aria-hidden="true">✅</span> Sotilganlar
+        </button>
+        <button type="button" class="menu-btn" data-section="returned">
+          <span class="icon" aria-hidden="true">↩️</span> Qaytarilgan
+        </button>
+        <button type="button" class="menu-btn" data-section="report">
+          <span class="icon" aria-hidden="true">📈</span> Hisobot
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">© 2026 Phone Store</div>
+    </aside>
+
+    <main class="content">
+      <!-- Dashboard -->
+      <section id="dashboard" class="section active">
+        <header class="page-header">
+          <h1>Dashboard</h1>
+          <p>Ombor holati bir ko‘rinishda</p>
+        </header>
+
+        <div class="cards">
+          <article class="card">
+            <span class="card-label">Statistika</span>
+            <h2>Sotilgan telefonlar</h2>
+            <p class="card-value" id="soldCount">0</p>
+          </article>
+          <article class="card">
+            <span class="card-label">Statistika</span>
+            <h2>Qolgan mahsulot</h2>
+            <p class="card-value" id="remainingCount">0</p>
+          </article>
+          <article class="card">
+            <span class="card-label">Statistika</span>
+            <h2>Qaytarilgan</h2>
+            <p class="card-value" id="returnedCount">0</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Products -->
+      <section id="products" class="section">
+        <header class="page-header">
+          <h1>Mahsulotlar</h1>
+          <p>Yangi telefon qo‘shing va boshqaring</p>
+        </header>
+
+        <div class="form-card">
+          <h3>Yangi mahsulot</h3>
+          <form class="form" id="productForm">
+            <div class="form-group">
+              <label for="name">Telefon nomi</label>
+              <input type="text" id="name" placeholder="Masalan: iPhone 15" required>
+            </div>
+            <div class="form-group">
+              <label for="price">Narxi (so'm)</label>
+              <input type="number" id="price" placeholder="12000000" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="quantity">Miqdori</label>
+              <input type="number" id="quantity" placeholder="10" min="0" required>
+            </div>
+            <button type="button" class="btn btn-primary" id="addProductBtn">Mahsulot qo‘shish</button>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Telefon</th>
+                <th>Narxi</th>
+                <th>Miqdori</th>
+                <th>Amallar</th>
+              </tr>
+            </thead>
+            <tbody id="productTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Sold -->
+      <section id="sold" class="section">
+        <header class="page-header">
+          <h1>Sotilgan mahsulotlar</h1>
+          <p>Barcha sotuvlar ro‘yxati</p>
+        </header>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Telefon</th>
+                <th>Miqdori</th>
+                <th>Umumiy narx</th>
+              </tr>
+            </thead>
+            <tbody id="soldTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Returned -->
+      <section id="returned" class="section">
+        <header class="page-header">
+          <h1>Qaytarilgan mahsulotlar</h1>
+          <p>Mijozdan qaytgan mahsulotlar</p>
+        </header>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Telefon</th>
+                <th>Miqdori</th>
+                <th>Sababi</th>
+              </tr>
+            </thead>
+            <tbody id="returnedTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Report -->
+      <section id="report" class="section">
+        <header class="page-header">
+          <h1>Hisobot</h1>
+          <p>Umumiy natijalar va foyda</p>
+        </header>
+
+        <div class="cards">
+          <article class="card">
+            <h2>Jami sotilgan</h2>
+            <p class="card-value" id="reportSold">0</p>
+          </article>
+          <article class="card">
+            <h2>Jami qaytarilgan</h2>
+            <p class="card-value" id="reportReturned">0</p>
+          </article>
+          <article class="card">
+            <h2>Jami foyda</h2>
+            <p class="card-value profit" id="reportProfit">0 so'm</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle">Amal</h3>
+      <div id="modalBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modalCancel">Bekor</button>
+        <button type="button" class="btn btn-primary" id="modalConfirm">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
