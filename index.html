@@ -43,6 +43,9 @@
         <button type="button" class="menu-btn" data-section="returned">
           <span class="icon" aria-hidden="true">↩️</span> Qaytarilgan
         </button>
+        <button type="button" class="menu-btn" data-section="expenses">
+          <span class="icon" aria-hidden="true">💰</span> Xarajatlar
+        </button>
         <button type="button" class="menu-btn" data-section="report">
           <span class="icon" aria-hidden="true">📈</span> Hisobot
         </button>
@@ -161,6 +164,45 @@
         </div>
       </section>
 
+      <!-- Expenses -->
+      <section id="expenses" class="section">
+        <header class="page-header">
+          <h1>Xarajatlar</h1>
+          <p>Kunlik xarajatlarni qayd eting</p>
+        </header>
+
+        <div class="form-card">
+          <h3>Yangi xarajat</h3>
+          <form class="form" id="expenseForm">
+            <div class="form-group">
+              <label for="expenseName">Xarajat nomi</label>
+              <input type="text" id="expenseName" placeholder="Masalan: Ijara" required>
+            </div>
+            <div class="form-group">
+              <label for="expenseAmount">Miqdori (so'm)</label>
+              <input type="number" id="expenseAmount" placeholder="500000" min="0" required>
+            </div>
+            <button type="button" class="btn btn-primary" id="addExpenseBtn">Xarajat qo'shish</button>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Xarajat</th>
+                <th>Miqdori</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTable"></tbody>
+          </table>
+        </div>
+
+        <div class="expense-total">
+          Jami xarajat: <strong id="expenseTotal">0 so'm</strong>
+        </div>
+      </section>
+
       <!-- Report -->
       <section id="report" class="section">
         <header class="page-header">
@@ -178,7 +220,15 @@
             <p class="card-value" id="reportReturned">0</p>
           </article>
           <article class="card">
-            <h2>Jami foyda</h2>
+            <h2>Jami xarajat</h2>
+            <p class="card-value" id="reportExpense" style="color:var(--danger)">0 so'm</p>
+          </article>
+          <article class="card">
+            <h2>Jami tushum</h2>
+            <p class="card-value" id="reportRevenue" style="color:var(--accent)">0 so'm</p>
+          </article>
+          <article class="card">
+            <h2>Sof foyda</h2>
             <p class="card-value profit" id="reportProfit">0 so'm</p>
           </article>
         </div>
@@ -197,6 +247,8 @@
       </div>
     </div>
   </div>
+
+  <div class="notif-box" id="notifBox" aria-live="polite"></div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

@@ -7,6 +7,8 @@ const STORAGE_KEY = "phoneStoreData";
 let products = [];
 let soldProducts = [];
 let returnedProducts = [];
+let expenses = [];
+let notified = new Set();
 
 // ——— Persistence ———
 
@@ -18,17 +20,19 @@ function loadData() {
     products = data.products || [];
     soldProducts = data.soldProducts || [];
     returnedProducts = data.returnedProducts || [];
+    expenses = data.expenses || [];
   } catch {
     products = [];
     soldProducts = [];
     returnedProducts = [];
+    expenses = [];
   }
 }
 
 function saveData() {
   localStorage.setItem(
     STORAGE_KEY,
-    JSON.stringify({ products, soldProducts, returnedProducts })
+    JSON.stringify({ products, soldProducts, returnedProducts, expenses })
   );
 }
 
@@ -182,6 +186,7 @@ function renderProducts() {
     .join("");
 
   updateDashboard();
+  checkStock();
 }
 
 function escapeHtml(str) {
@@ -337,19 +342,104 @@ function updateDashboard() {
   const soldCount = soldProducts.reduce((a, b) => a + b.quantity, 0);
   const remainingCount = products.reduce((a, b) => a + b.quantity, 0);
   const returnedCount = returnedProducts.reduce((a, b) => a + b.quantity, 0);
-  const totalProfit = soldProducts.reduce((a, b) => a + b.total, 0);
+  const totalRevenue = soldProducts.reduce((a, b) => a + b.total, 0);
+  const totalExpense = expenses.reduce((a, b) => a + b.amount, 0);
+  const netProfit = totalRevenue - totalExpense;
 
   setText("soldCount", soldCount);
   setText("remainingCount", remainingCount);
   setText("returnedCount", returnedCount);
   setText("reportSold", soldCount);
   setText("reportReturned", returnedCount);
-  setText("reportProfit", formatMoney(totalProfit));
+  setText("reportExpense", formatMoney(totalExpense));
+  setText("reportRevenue", formatMoney(totalRevenue));
+  setText("reportProfit", formatMoney(netProfit));
 }
 
 function setText(id, value) {
   const el = document.getElementById(id);
   if (el) el.textContent = value;
+}
+
+// ——— Expenses ———
+
+function addExpense() {
+  const name = document.getElementById("expenseName").value.trim();
+  const amount = Number(document.getElementById("expenseAmount").value);
+
+  if (!name || !amount) {
+    showToast("Barcha maydonlarni to'ldiring", "error");
+    return;
+  }
+
+  if (amount < 0) {
+    showToast("Miqdor musbat bo'lishi kerak", "error");
+    return;
+  }
+
+  expenses.push({ name, amount });
+
+  document.getElementById("expenseName").value = "";
+  document.getElementById("expenseAmount").value = "";
+
+  renderExpenses();
+  saveData();
+  showToast("Xarajat qo'shildi");
+}
+
+function renderExpenses() {
+  const table = document.getElementById("expenseTable");
+  if (!table) return;
+
+  if (expenses.length === 0) {
+    table.innerHTML = `<tr class="empty-row"><td colspan="2">Xarajatlar yo'q</td></tr>`;
+    updateDashboard();
+    return;
+  }
+
+  table.innerHTML = expenses
+    .map(
+      (item) => `
+    <tr>
+      <td><strong>${escapeHtml(item.name)}</strong></td>
+      <td>${formatMoney(item.amount)}</td>
+    </tr>
+  `
+    )
+    .join("");
+
+  const total = expenses.reduce((a, b) => a + b.amount, 0);
+  setText("expenseTotal", formatMoney(total));
+
+  updateDashboard();
+}
+
+// ——— Stock notifications ———
+
+function checkStock() {
+  const box = document.getElementById("notifBox");
+  if (!box) return;
+
+  products.forEach((p) => {
+    if (p.quantity < 5 && !notified.has(p.id)) {
+      const div = document.createElement("div");
+      div.className = "notif";
+      div.textContent = `⚠️ ${p.name} kam qoldi (${p.quantity})`;
+
+      div.onclick = () => {
+        showToast(`${p.name} mahsuloti kam qoldi: ${p.quantity} ta`, "error");
+      };
+
+      box.appendChild(div);
+      notified.add(p.id);
+
+      setTimeout(() => {
+        div.style.opacity = "0";
+        div.style.transform = "translateY(20px)";
+        setTimeout(() => div.remove(), 500);
+      }, 20000);
+    }
+  });
 }
 
 // ——— Event delegation ———
@@ -360,6 +450,12 @@ function initEvents() {
   });
 
   document.getElementById("addProductBtn")?.addEventListener("click", addProduct);
+  document.getElementById("addExpenseBtn")?.addEventListener("click", addExpense);
+
+  document.getElementById("expenseForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    addExpense();
+  });
 
   document.getElementById("productTable")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-action]");
@@ -398,5 +494,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderProducts();
   renderSold();
   renderReturned();
+  renderExpenses();
   showSection("dashboard");
 });
